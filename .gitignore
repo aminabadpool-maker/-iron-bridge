@@ -8,3 +8,4 @@ bench/*
 !bench/.gitkeep
 !bench/bench_vec.c
 !bench/bench_prenorm.c
+build/
