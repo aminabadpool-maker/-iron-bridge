@@ -6,7 +6,7 @@ SAN := -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer
 SRCS := $(wildcard src/*.c)
 OBJS := $(SRCS:.c=.o)
 
-.PHONY: all san test clean
+.PHONY: all san test bench clean
 
 all: CFLAGS += -DNDEBUG
 all: $(OBJS)
@@ -20,5 +20,9 @@ test: san
 	./tests/test_arena
 	./tests/test_vec
 
+bench: all
+	$(CC) $(CFLAGS) bench/bench_vec.c src/ib_arena.o src/ib_vec.o -o bench/bench_vec $(LDFLAGS)
+	./bench/bench_vec
+
 clean:
-	rm -f src/*.o tests/test_arena tests/test_vec
+	rm -f src/*.o tests/test_arena tests/test_vec bench/bench_vec
