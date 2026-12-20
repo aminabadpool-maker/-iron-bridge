@@ -30,7 +30,7 @@ int ib_vec_cosine(const float *a, const float *b, size_t len, float *out) {
     if (na <= 0.0 || nb <= 0.0) return -2;
     double den = sqrt(na) * sqrt(nb);
     if (!(den > 0.0)) return -2;
-    *out = (float)(dot / denom);
+    *out = (float)(dot / den);
     return 0;
 }
 
