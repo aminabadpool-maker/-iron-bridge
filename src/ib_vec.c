@@ -17,6 +17,25 @@ int ib_vec_cosine(const float *a, const float *b, size_t len, float *out) {
     if (!(den > 0.0)) return -2;
     *out = (float)(dot / den); return 0;
 }
+int ib_vec_precompute_inv_norms(const float *db, size_t n_vecs, size_t dim, float *out_inv_norms) {
+    if (!db || !out_inv_norms || !n_vecs || !dim) return -1;
+    for (size_t n = 0; n < n_vecs; ++n) {
+        const float *row = db + n * dim;
+        double n2 = 0.0;
+        for (size_t i = 0; i < dim; ++i) { double v = row[i]; n2 += v * v; }
+        out_inv_norms[n] = (n2 > 0.0) ? (float)(1.0 / sqrt(n2)) : 0.0f;
+    }
+    return 0;
+}
+int ib_vec_cosine_prenorm(const float *q, const float *row, size_t dim, float inv_norm_row, float *out) {
+    if (!q || !row || !out || !dim) return -1;
+    if (!(inv_norm_row > 0.0f)) return -2;
+    double dot = 0.0, nq = 0.0;
+    for (size_t i = 0; i < dim; ++i) { double qv = q[i], rv = row[i]; dot += qv * rv; nq += qv * qv; }
+    if (!(nq > 0.0)) return -2;
+    *out = (float)((dot / sqrt(nq)) * (double)inv_norm_row);
+    return 0;
+}
 static void insert_hit(ib_vec_hit_t *h, size_t k, size_t idx, float s) {
     size_t p = k;
     for (size_t i = 0; i < k; ++i) if (s > h[i].score) { p = i; break; }
