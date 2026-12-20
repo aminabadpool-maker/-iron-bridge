@@ -26,11 +26,19 @@ int main(void) {
     }
 
     ib_arena_t arena;
-    assert(ib_arena_init(&arena, pool, pool_bytes) == 0);
+    if (ib_arena_init(&arena, pool, pool_bytes) != 0) {
+        fprintf(stderr, "ib_arena_init failed\n");
+        free(pool);
+        return 1;
+    }
 
     float *query = (float *)ib_arena_alloc(&arena, dim * sizeof(float), 64);
     float *db    = (float *)ib_arena_alloc(&arena, n_vecs * dim * sizeof(float), 64);
-    assert(query && db);
+    if (!query || !db) {
+        fprintf(stderr, "ib_arena_alloc failed (query=%p db=%p)\n", (void *)query, (void *)db);
+        free(pool);
+        return 1;
+    }
 
     for (size_t i = 0; i < dim; ++i) {
         query[i] = (float)((i % 13) + 1) * 0.05f;
