@@ -21,6 +21,7 @@ int main(void) {
 
     /* 1. Arena alignment & reset stress */
     const size_t cap = 1u << 20;
+    (void)cap;
     uint8_t *pool = NULL;
     assert(posix_memalign((void **)&pool, 4096, cap) == 0 && pool);
 

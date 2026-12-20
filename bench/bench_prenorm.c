@@ -60,5 +60,5 @@ int main(void) {
     printf("speedup=%.2fx\n", dt_raw / dt_pre);
 
     free(pool);
-    return 0;
+     (void)inv; return 0;
 }
