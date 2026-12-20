@@ -49,3 +49,14 @@ bench: $(REL_OBJS)
 
 clean:
 	rm -rf build src/*.o tests/test_arena tests/test_vec bench/bench_vec
+
+.PHONY: test-arena-errors check-ndebug
+
+test-arena-errors: $(BUILD_SAN)/ib_arena.o
+	@mkdir -p $(BUILD_SAN)
+	$(CC) $(SAN_CFLAGS) tests/test_arena_errors.c $(BUILD_SAN)/ib_arena.o -o $(BUILD_SAN)/test_arena_errors $(LDFLAGS) $(SAN_FLAGS)
+	$(BUILD_SAN)/test_arena_errors
+
+check-ndebug: $(BUILD_REL)/ib_arena.o
+	$(CC) $(REL_CFLAGS) tests/test_arena_errors.c $(BUILD_REL)/ib_arena.o -o $(BUILD_REL)/test_arena_errors $(LDFLAGS)
+	$(BUILD_REL)/test_arena_errors
