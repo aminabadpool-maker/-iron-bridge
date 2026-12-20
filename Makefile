@@ -1,28 +1,51 @@
 CC ?= gcc
-CFLAGS := -O3 -Wall -Wextra -Werror -std=c11 -Iinclude
-LDFLAGS := -lm
-SAN := -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer
+BASE_CFLAGS := -Wall -Wextra -Werror -std=c11 -Iinclude
+REL_CFLAGS  := $(BASE_CFLAGS) -O3 -DNDEBUG
+O2_CFLAGS   := $(BASE_CFLAGS) -O2 -DNDEBUG
+SAN_FLAGS   := -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer
+SAN_CFLAGS  := $(BASE_CFLAGS) $(SAN_FLAGS)
+LDFLAGS     := -lm
 
-SRCS := $(wildcard src/*.c)
-OBJS := $(SRCS:.c=.o)
+BUILD_REL   := build/rel
+BUILD_O2    := build/o2
+BUILD_SAN   := build/san
 
-.PHONY: all san test bench clean
+SRCS        := $(wildcard src/*.c)
+REL_OBJS    := $(patsubst src/%.c,$(BUILD_REL)/%.o,$(SRCS))
+O2_OBJS     := $(patsubst src/%.c,$(BUILD_O2)/%.o,$(SRCS))
+SAN_OBJS    := $(patsubst src/%.c,$(BUILD_SAN)/%.o,$(SRCS))
 
-all: CFLAGS += -DNDEBUG
-all: $(OBJS)
+.PHONY: all release o2 san test bench clean
 
-san: CFLAGS := -Wall -Wextra -Werror -std=c11 -Iinclude $(SAN)
-san: $(OBJS)
-	$(CC) $(CFLAGS) tests/test_arena.c src/ib_arena.o -o tests/test_arena $(LDFLAGS)
-	$(CC) $(CFLAGS) tests/test_vec.c src/ib_arena.o src/ib_vec.o -o tests/test_vec $(LDFLAGS)
+all: release
+
+$(BUILD_REL)/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(REL_CFLAGS) -c $< -o $@
+
+$(BUILD_O2)/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(O2_CFLAGS) -c $< -o $@
+
+$(BUILD_SAN)/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(SAN_CFLAGS) -c $< -o $@
+
+release: $(REL_OBJS)
+
+o2: $(O2_OBJS)
+
+san: $(SAN_OBJS)
+	$(CC) $(SAN_CFLAGS) tests/test_arena.c $(BUILD_SAN)/ib_arena.o -o $(BUILD_SAN)/test_arena $(LDFLAGS) $(SAN_FLAGS)
+	$(CC) $(SAN_CFLAGS) tests/test_vec.c $(BUILD_SAN)/ib_arena.o $(BUILD_SAN)/ib_vec.o -o $(BUILD_SAN)/test_vec $(LDFLAGS) $(SAN_FLAGS)
 
 test: san
-	./tests/test_arena
-	./tests/test_vec
+	$(BUILD_SAN)/test_arena
+	$(BUILD_SAN)/test_vec
 
-bench: all
-	$(CC) $(CFLAGS) bench/bench_vec.c src/ib_arena.o src/ib_vec.o -o bench/bench_vec $(LDFLAGS)
-	./bench/bench_vec
+bench: $(REL_OBJS)
+	$(CC) $(REL_CFLAGS) bench/bench_vec.c $(BUILD_REL)/ib_arena.o $(BUILD_REL)/ib_vec.o -o $(BUILD_REL)/bench_vec $(LDFLAGS)
+	$(BUILD_REL)/bench_vec
 
 clean:
-	rm -f src/*.o tests/test_arena tests/test_vec bench/bench_vec
+	rm -rf build src/*.o tests/test_arena tests/test_vec bench/bench_vec
