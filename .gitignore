@@ -1,5 +1,6 @@
 *.o
 *.out
 tests/test_arena
+tests/test_vec
 bench/*
 !bench/.gitkeep
