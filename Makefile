@@ -39,7 +39,7 @@ san: $(SAN_OBJS)
 	$(CC) $(SAN_CFLAGS) tests/test_arena.c $(BUILD_SAN)/ib_arena.o -o $(BUILD_SAN)/test_arena $(LDFLAGS) $(SAN_FLAGS)
 	$(CC) $(SAN_CFLAGS) tests/test_vec.c $(BUILD_SAN)/ib_arena.o $(BUILD_SAN)/ib_vec.o -o $(BUILD_SAN)/test_vec $(LDFLAGS) $(SAN_FLAGS)
 
-test: san
+test: san test-arena-errors check-ndebug
 	$(BUILD_SAN)/test_arena
 	$(BUILD_SAN)/test_vec
 
