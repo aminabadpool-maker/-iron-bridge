@@ -6,3 +6,4 @@ bench/bench_vec
 bench/*
 !bench/.gitkeep
 !bench/bench_vec.c
+bench/bench_prenorm
