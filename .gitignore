@@ -1,0 +1,5 @@
+*.o
+*.out
+tests/test_arena
+bench/*
+!bench/.gitkeep
