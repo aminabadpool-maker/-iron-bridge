@@ -9,3 +9,5 @@ bench/*
 !bench/bench_vec.c
 !bench/bench_prenorm.c
 build/
+.ci_artifacts/
+.ci_repro_*.log
