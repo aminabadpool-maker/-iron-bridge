@@ -15,7 +15,7 @@ REL_OBJS    := $(patsubst src/%.c,$(BUILD_REL)/%.o,$(SRCS))
 O2_OBJS     := $(patsubst src/%.c,$(BUILD_O2)/%.o,$(SRCS))
 SAN_OBJS    := $(patsubst src/%.c,$(BUILD_SAN)/%.o,$(SRCS))
 
-.PHONY: all release o2 san test bench clean
+.PHONY: all release o2 san test bench clean smoke
 
 all: release
 
@@ -50,7 +50,7 @@ bench: $(REL_OBJS)
 clean:
 	rm -rf build src/*.o tests/test_arena tests/test_vec bench/bench_vec
 
-.PHONY: test-arena-errors check-ndebug
+.PHONY: test-arena-errors check-ndebug smoke
 
 test-arena-errors: $(BUILD_SAN)/ib_arena.o
 	@mkdir -p $(BUILD_SAN)
@@ -60,3 +60,6 @@ test-arena-errors: $(BUILD_SAN)/ib_arena.o
 check-ndebug: $(BUILD_REL)/ib_arena.o
 	$(CC) $(REL_CFLAGS) tests/test_arena_errors.c $(BUILD_REL)/ib_arena.o -o $(BUILD_REL)/test_arena_errors $(LDFLAGS)
 	$(BUILD_REL)/test_arena_errors
+
+smoke: release
+	@bash scripts/smoke_ext.sh
