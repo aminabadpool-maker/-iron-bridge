@@ -161,10 +161,16 @@ int ib_vec_top_k_cosine_prenorm(const float *q, const float *db, const float *in
         if (!(inv_nr > 0.0f)) continue;
 
         const float *row = db + n * dim;
-#if defined(__ARM_NEON) || defined(__aarch64__)
-        double dot = ib_dot_f32_neon(q, row, dim);
-#else
         double dot = 0.0;
+#if defined(__ARM_NEON) || defined(__aarch64__)
+        dot = ib_dot_f32_neon(q, row, dim);
+        if (!isfinite(dot)) {
+            dot = 0.0;
+            for (size_t i = 0; i < dim; ++i) {
+                dot += (double)q[i] * (double)row[i];
+            }
+        }
+#else
         for (size_t i = 0; i < dim; ++i) {
             dot += (double)q[i] * (double)row[i];
         }
