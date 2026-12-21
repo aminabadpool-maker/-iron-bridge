@@ -7,14 +7,41 @@ on:
     branches: [ main ]
 
 jobs:
-  check-and-stress:
+  build-and-test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc
+            cc: gcc
+            cxx: g++
+            extra_pkgs: ""
+          - name: clang
+            cc: clang
+            cxx: clang++
+            extra_pkgs: "clang"
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain dependencies
+        if: matrix.extra_pkgs != ''
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ${{ matrix.extra_pkgs }}
+
+      - name: Verify compiler versions
+        run: |
+          ${{ matrix.cc }} --version
+          ${{ matrix.cxx }} --version
 
       - name: Run check and stress pipeline
         env:
-          IB_CI_LOG: ${{ runner.temp }}/ci_check.log
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+          IB_CI_LOG: ${{ runner.temp }}/ci_check-${{ matrix.name }}.log
           IB_STRESS_THREADS: "4"
           IB_STRESS_N: "4096"
           IB_STRESS_DIM: "128"
@@ -25,6 +52,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: iron-bridge-ci-log
-          path: ${{ runner.temp }}/ci_check.log
+          name: iron-bridge-ci-log-${{ matrix.name }}
+          path: ${{ runner.temp }}/ci_check-${{ matrix.name }}.log
           if-no-files-found: ignore
