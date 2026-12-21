@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  check-and-stress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run check and stress pipeline
+        env:
+          IB_CI_LOG: ${{ runner.temp }}/ci_check.log
+          IB_STRESS_THREADS: "4"
+          IB_STRESS_N: "4096"
+          IB_STRESS_DIM: "128"
+          IB_STRESS_ITERS: "16"
+        run: bash scripts/ci_check.sh
+
+      - name: Upload CI log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iron-bridge-ci-log
+          path: ${{ runner.temp }}/ci_check.log
+          if-no-files-found: ignore
