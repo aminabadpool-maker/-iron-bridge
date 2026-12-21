@@ -15,7 +15,7 @@ REL_OBJS    := $(patsubst src/%.c,$(BUILD_REL)/%.o,$(SRCS))
 O2_OBJS     := $(patsubst src/%.c,$(BUILD_O2)/%.o,$(SRCS))
 SAN_OBJS    := $(patsubst src/%.c,$(BUILD_SAN)/%.o,$(SRCS))
 
-.PHONY: all release o2 san test bench clean smoke
+.PHONY: all release o2 san test bench clean smoke check
 
 all: release
 
@@ -63,3 +63,5 @@ check-ndebug: $(BUILD_REL)/ib_arena.o
 
 smoke: release
 	@bash scripts/smoke_ext.sh
+
+check: test smoke
