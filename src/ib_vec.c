@@ -125,8 +125,12 @@ int ib_vec_top_k_cosine(const float *q, const float *db, size_t n_vecs,
                           size_t dim, size_t k, ib_vec_hit_t *out_hits) {
     if (!q || !db || !out_hits || !n_vecs || !dim || !k) return -1;
     size_t ek = k < n_vecs ? k : n_vecs;
-    for (size_t i = 0; i < k; ++i) {
+    for (size_t i = 0; i < ek; ++i) {
         out_hits[i].index = 0;
+        out_hits[i].score = -2.0f;
+    }
+    for (size_t i = ek; i < k; ++i) {
+        out_hits[i].index = SIZE_MAX;
         out_hits[i].score = -2.0f;
     }
     for (size_t n = 0; n < n_vecs; ++n) {
@@ -151,8 +155,12 @@ int ib_vec_top_k_cosine_prenorm(const float *q, const float *db, const float *in
     double inv_nq = 1.0 / sqrt(nq);
 
     size_t ek = k < n_vecs ? k : n_vecs;
-    for (size_t i = 0; i < k; ++i) {
+    for (size_t i = 0; i < ek; ++i) {
         out_hits[i].index = 0;
+        out_hits[i].score = -2.0f;
+    }
+    for (size_t i = ek; i < k; ++i) {
+        out_hits[i].index = SIZE_MAX;
         out_hits[i].score = -2.0f;
     }
 
