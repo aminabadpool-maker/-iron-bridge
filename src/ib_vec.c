@@ -1,4 +1,5 @@
 #include "ib_vec.h"
+#include <stdint.h>
 #include <math.h>
 
 float ib_vec_dot(const float *a, const float *b, size_t len) {
